@@ -489,4 +489,41 @@
       await fetchScreens();
     }
 
-    async function loadUsers() {
+        async function loadUsers() {
+      const res = await api('/profiles?select=*&order=created_at.desc');
+      if (!res.ok || !res.data) return;
+      document.getElementById('usersList').innerHTML = res.data.map(u => `
+        <div class="user-row">
+          <div style="display:flex; gap:10px; align-items:center; justify-content:space-between;">
+            <div style="display:flex; gap:10px; align-items:center;">
+              ${u.shop_image ? `<img src="${u.shop_image}" class="thumb-img" onclick="showFullImage('${u.shop_image}')">` : ''}
+              <div>
+                <div style="font-weight:bold; color:#34d399;">${u.shop_name || '@' + u.username}</div>
+                <div style="font-size:11px; color:#e2e8f0;">📍 ${u.location || 'بدون عنوان'}</div>
+                <div style="font-size:11px; color:#94a3b8;">📞 ${u.phone} | @${u.username}</div>
+              </div>
+            </div>
+            ${u.role !== 'admin' ? `
+              <button onclick="toggleApprove('${u.id}', ${!u.is_approved})" class="btn ${u.is_approved ? 'btn-red' : 'btn-green'}" style="font-size:11px; padding:6px 10px;">
+                ${u.is_approved ? 'إيقاف' : 'تفعيل'}
+              </button>
+            ` : '<span style="color:#fbbf24;font-size:11px;">أدمن</span>'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleApprove(userId, status) {
+      await api('/profiles?id=eq.' + userId, 'PATCH', { is_approved: status });
+      loadUsers();
+      fetchShops();
+    }
+
+    function toggleAdminPanel() { document.getElementById('adminPanel').classList.toggle('hidden'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    init();
+  </script>
+</body>
+</html>
